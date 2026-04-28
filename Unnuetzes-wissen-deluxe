@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>Unnützes Wissen</title>
+
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    text-align: center;
+    padding: 40px;
+    background: #f4f4f4;
+}
+.box {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    display: inline-block;
+    max-width: 420px;
+}
+select {
+    margin-bottom: 15px;
+    padding: 5px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="box">
+<h2>🤓 Unnützes Wissen</h2>
+
+<select id="category" onchange="resetFacts()">
+<option value="alle">Alle</option>
+<option value="tiere">Tiere</option>
+<option value="weltall">Weltall</option>
+<option value="mensch">Mensch</option>
+</select>
+
+<p id="fact">Lädt...</p>
+
+</div>
+
+<script>
+const facts = [
+{text:"Oktopusse haben drei Herzen.", cat:"tiere"},
+{text:"Katzen können über 100 Laute machen.", cat:"tiere"},
+{text:"Wombats haben würfelförmigen Kot.", cat:"tiere"},
+
+{text:"Ein Tag auf der Venus ist länger als ein Jahr.", cat:"weltall"},
+{text:"Es gibt mehr Sterne als Sandkörner.", cat:"weltall"},
+{text:"Neutronensterne sind extrem dicht.", cat:"weltall"},
+
+{text:"Der Mensch verliert täglich Haare.", cat:"mensch"},
+{text:"Das Gehirn besteht zu ~75% aus Wasser.", cat:"mensch"},
+{text:"Du atmest ca. 20.000 Mal am Tag.", cat:"mensch"},
+
+{text:"Honig verdirbt nie.", cat:"alle"},
+{text:"Haie gab es vor Bäumen.", cat:"alle"},
+{text:"Schmetterlinge schmecken mit den Füßen.", cat:"alle"}
+];
+
+function getFilteredFacts() {
+    const cat = document.getElementById("category").value;
+    if (cat === "alle") return facts;
+    return facts.filter(f => f.cat === cat || f.cat === "alle");
+}
+
+function showFact() {
+    let pool = getFilteredFacts();
+
+    let used = JSON.parse(localStorage.getItem("usedFacts")) || [];
+
+    // Reset wenn alle durch sind
+    if (used.length >= pool.length) {
+        used = [];
+    }
+
+    let available = pool.filter((_, i) => !used.includes(i));
+
+    const randomIndex = Math.floor(Math.random() * available.length);
+    const fact = available[randomIndex];
+
+    const realIndex = facts.indexOf(fact);
+    used.push(realIndex);
+
+    localStorage.setItem("usedFacts", JSON.stringify(used));
+
+    document.getElementById("fact").innerText = fact.text;
+}
+
+function resetFacts() {
+    localStorage.removeItem("usedFacts");
+    showFact();
+}
+
+window.onload = showFact;
+</script>
+
+</body>
+</html>
